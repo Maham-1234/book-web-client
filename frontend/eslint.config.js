@@ -1,76 +1,23 @@
+import js from '@eslint/js';
 import globals from 'globals';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
-import pluginReact from 'eslint-plugin-react';
-import pluginReactHooks from 'eslint-plugin-react-hooks';
-import pluginReactRefresh from 'eslint-plugin-react-refresh';
-import pluginPrettier from 'eslint-plugin-prettier';
-import configPrettier from 'eslint-config-prettier';
+import { globalIgnores } from 'eslint/config';
 
-// Pull out typescript() function
-const { configs: tsConfigs, parser, plugin: tsPlugin, typescript } = tseslint;
-
-export default tseslint.config(
-  // Global ignores
+export default tseslint.config([
+  globalIgnores(['dist']),
   {
-    ignores: ['dist/**', '.eslintrc.cjs', 'vite.config.ts'],
-  },
-
-  // TypeScript support with explicit config file
-  typescript({
-    tsconfigPath: './tsconfig.eslint.json',
-  }),
-
-  // Language and globals
-  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs['recommended-latest'],
+      reactRefresh.configs.vite,
+    ],
     languageOptions: {
-      parser,
-      globals: {
-        ...globals.browser,
-      },
+      ecmaVersion: 2020,
+      globals: globals.browser,
     },
   },
-
-  // Base TypeScript rules
-  ...tsConfigs.recommended,
-
-  // React + JSX
-  {
-    files: ['**/*.{ts,tsx}'],
-    plugins: {
-      react: pluginReact,
-      'react-hooks': pluginReactHooks,
-      'react-refresh': pluginReactRefresh,
-    },
-    rules: {
-      ...pluginReact.configs.recommended.rules,
-      ...pluginReact.configs['jsx-runtime'].rules,
-      ...pluginReactHooks.configs.recommended.rules,
-      'react-refresh/only-export-components': 'warn',
-      'react/prop-types': 'off',
-    },
-    settings: {
-      react: {
-        version: '18.2',
-      },
-    },
-  },
-
-  // Prettier rules
-  {
-    files: ['**/*.{ts,tsx}'],
-    plugins: {
-      prettier: pluginPrettier,
-    },
-    rules: {
-      ...configPrettier.rules,
-      'prettier/prettier': 'warn',
-    },
-  },
-
-  // Custom rule overrides
-  {
-    rules: {
-      '@typescript-eslint/no-unused-vars': 'warn',
-    },
-  }
-);
+]);
