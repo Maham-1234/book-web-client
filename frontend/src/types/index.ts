@@ -192,6 +192,8 @@ export interface AuthContextType {
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (data: UpdateProfileData) => Promise<void>;
+  uploadAvatar: (file: File) => Promise<void>;
+
   clearError: () => void;
 }
 
@@ -212,7 +214,7 @@ export interface ProductContextType {
   isLoading: boolean;
   error: string | null;
   fetchAllProducts: (filters?: ProductFilters) => Promise<void>;
-  fetchProductBySlug: (slug: string) => Promise<void>;
+  fetchProductById: (id: string) => Promise<void>;
   clearProduct: () => void; // To clear the single product view
   clearError: () => void;
 }
